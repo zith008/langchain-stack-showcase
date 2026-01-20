@@ -5,23 +5,26 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Cloud, Send, User, Bot, Sparkles,
   Terminal, Server, Layout, Zap,
-  Tags, BarChart3, MessageSquare,
-  ChevronRight, Github, Info
+  Tags, BarChart3, MessageSquare, FileText,
+  ChevronRight, Github, Info, Database
 } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
   metadata?: any;
-  type?: "chat" | "extract" | "analyze";
+  type?: "chat" | "extract" | "analyze" | "resume";
 }
 
 const STACK_ITEMS = [
   { icon: <Layout className="text-blue-400" />, name: "Next.js 15", desc: "React Framework (App Router)" },
   { icon: <Zap className="text-yellow-400" />, name: "Tailwind v4", desc: "Modern CSS Styling" },
   { icon: <Sparkles className="text-purple-400" />, name: "Framer Motion", desc: "Smooth UI Animations" },
+  { icon: <Terminal className="text-cyan-400" />, name: "FastAPI", desc: "Python REST Backend" },
   { icon: <Server className="text-emerald-400" />, name: "AWS Bedrock", desc: "Llama 3.2 11B (Meta)" },
-  { icon: <Terminal className="text-orange-400" />, name: "LangChain", desc: "Agent-based Framework" },
+  { icon: <Bot className="text-orange-400" />, name: "LangChain", desc: "Agent-based Framework" },
+  { icon: <Database className="text-pink-400" />, name: "PGVector", desc: "Vector Store (PostgreSQL)" },
+  { icon: <Bot className="text-red-400" />, name: "Guardrails", desc: "AWS Content Safety" },
 ];
 
 export default function Home() {
@@ -34,7 +37,7 @@ export default function Home() {
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [mode, setMode] = useState<"chat" | "extract" | "analyze">("chat");
+  const [mode, setMode] = useState<"chat" | "extract" | "analyze" | "resume">("chat");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,7 +72,7 @@ export default function Home() {
         ...prev,
         {
           role: "assistant",
-          content: mode === "chat" ? data.punny_response : (mode === "extract" ? data.summary : `Analysis: ${data.sentiment} (${(data.score * 100).toFixed(0)}%)`),
+          content: mode === "chat" ? data.punny_response : (mode === "extract" ? data.summary : (mode === "analyze" ? `Analysis: ${data.sentiment} (${(data.score * 100).toFixed(0)}%)` : data.answer)),
           metadata: data,
           type: mode
         },
@@ -124,7 +127,18 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="pt-6 border-t border-white/5">
+        <div className="pt-6 border-t border-white/5 space-y-3">
+          <a
+            href="https://drive.google.com/file/d/1RZR7U0wjsZacj8ApZzYC3bRnTbqX_oUl/view"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between w-full p-3 bg-indigo-600/20 rounded-xl text-xs font-medium hover:bg-indigo-600/30 border border-indigo-500/30 transition-all group"
+          >
+            <span className="flex items-center gap-2">
+              <FileText size={14} className="text-indigo-400" /> View SLA Document
+            </span>
+            <ChevronRight size={14} className="text-white/20 group-hover:text-white" />
+          </a>
           <button className="flex items-center justify-between w-full p-3 bg-white/5 rounded-xl text-xs font-medium hover:bg-white/10 transition-all group">
             <span className="flex items-center gap-2">
               <Github size={14} /> Repository
@@ -151,7 +165,8 @@ export default function Home() {
             {[
               { id: "chat", icon: <MessageSquare size={14} />, label: "Weather Chat" },
               { id: "extract", icon: <Tags size={14} />, label: "Extraction" },
-              { id: "analyze", icon: <BarChart3 size={14} />, label: "Sentiment" }
+              { id: "analyze", icon: <BarChart3 size={14} />, label: "Sentiment" },
+              { id: "resume", icon: <FileText size={14} />, label: "Document Q&A" }
             ].map((btn) => (
               <button
                 key={btn.id}
@@ -188,7 +203,7 @@ export default function Home() {
                     <div className={`p-5 rounded-2xl ${m.role === "user" ? "bg-indigo-600/10 border border-indigo-500/30" : "bg-white/[0.03] border border-white/10"
                       } backdrop-blur-3xl`}>
                       <span className="text-[10px] uppercase tracking-widest text-white/20 font-bold mb-2 block">
-                        {m.role === "user" ? "User Query" : `${m.type?.toUpperCase()} AGENT RESPONSE`}
+                        {m.role === "user" ? "User Query" : `${m.type === "resume" ? "SLA" : m.type?.toUpperCase()} AGENT RESPONSE`}
                       </span>
                       <p className="text-sm leading-relaxed text-white/90 whitespace-pre-wrap">{m.content}</p>
                     </div>
@@ -251,7 +266,8 @@ export default function Home() {
               placeholder={
                 mode === "chat" ? "Ask about weather..." :
                   mode === "extract" ? "Paste text to extract entities..." :
-                    "Paste text for sentiment analysis..."
+                    mode === "analyze" ? "Paste text for sentiment analysis..." :
+                      "Ask about our SLA, uptime guarantees, or support tiers..."
               }
               className="w-full h-16 bg-white/[0.05] border border-white/10 rounded-2xl px-6 pr-16 focus:outline-none focus:border-indigo-500/50 backdrop-blur-xl transition-all relative z-10 text-sm"
             />
